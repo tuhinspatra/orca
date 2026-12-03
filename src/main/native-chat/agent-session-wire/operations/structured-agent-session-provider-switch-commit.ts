@@ -104,6 +104,7 @@ export async function commitProviderSwitchOnRecord(
     accountHome: AgentSessionAccountHome
     options?: Record<string, string>
     permissionMode?: string
+    keepQueuedMessageId?: string
   }
 ): Promise<AgentSessionRecord> {
   const now = context.now()
@@ -141,7 +142,8 @@ export async function commitProviderSwitchOnRecord(
   // Hold pre-switch queued submissions/cards before committing the switch so a failed hold never leaves them runnable on the new provider.
   const heldQueuedTurns = await holdProviderSwitchQueuedTurns(
     session.journal,
-    record.lease.runtimeFence
+    record.lease.runtimeFence,
+    target.keepQueuedMessageId
   )
   // Use physicalCursor so imported transcripts match the physical epoch stored on queued cards.
   const switchedAtPosition = session.journal.physicalCursor()

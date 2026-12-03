@@ -225,7 +225,9 @@ describe('in-chat harness switching', () => {
     expect(await next.result).toMatchObject({ ok: true })
     await eventually(async () => expect(await current.drafts()).toMatchObject([{ paused: true }]))
     expect(current.store.getRecord(SESSION)?.provider).toBe('claude')
-    expect(await current.drafts()).toHaveLength(2)
+    // The message without a target still goes to the current agent.
+    await eventually(() => expect(current.dispatch.mock.calls).toHaveLength(1))
+    expect(await current.drafts()).toHaveLength(1)
   })
 
   it('restores original native handle chain and tombstones divider when switching back before sending', async () => {
